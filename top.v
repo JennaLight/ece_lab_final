@@ -40,9 +40,9 @@ seven_segment_inf seven_segment_inf_inst (.clk(clk), .rst(btnC), .count(count) ,
 wire [5:0] count;
 
 mux m (
-    .stop(stop_out),
-    .tim(tim_out),
-    .Enable({sw[1], sw[0]}),
+    .first(stop_out),
+    .second(tim_out),
+    .Enable({1'b1, sw[0]}),
     .dout(count)
 );
 
@@ -57,25 +57,31 @@ wire [5:0] load_value = sw[15:10];      //Set Timer Value (Value to load in time
 //Stopwatch Module Instance
 //Use "clk_1Hz" as clock signal to stopwatch and timer modules
 wire [5:0] stop_out;
+wire enable_stop;
+assign stop_out = stop.state;
+assign enable_stop = run & ~mode;
 
 stopwatch stop(
     .clk(clk_1Hz),
     .rst(btnC),
-    .en({run, mode}),
-    .state(stop_out)
+    .en(enable_stop),
+    .state(led[8:3])
 );
 
 //Timer Module Instance
 //Use "clk_1Hz" as clock signal to stopwatch and timer modules
 wire [5:0] tim_out;
+wire enable_tim;
+assign tim_out = tim.state;
+assign enable_tim = run & mode;
 
 timer tim(
     .clk(clk_1Hz),
     .rst(btnC),
-    .en({run, mode}),
+    .en(enable_tim),
     .load(load),
     .load_value(load_value),
-    .state(tim_out)
+    .state(led[15:10])
 );
 
 endmodule

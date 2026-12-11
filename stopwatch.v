@@ -2,7 +2,7 @@
 module stopwatch(
     input clk,
     input rst,
-    input [1:0] en,
+    input en,
     output [5:0] state     //6-bits to represent the highest number 59
 );
     
@@ -31,8 +31,7 @@ module stopwatch(
     full_adder add0 (
         .A(stage1_q),
         .B(1'b0),
-        .C(1'b1),
-        .en(en),
+        .C(en),
         .Y(stage1_y),
         .Cout(stage1_c)
     );
@@ -41,7 +40,6 @@ module stopwatch(
         .A(stage2_q),
         .B(1'b0),
         .C(stage1_c),
-        .en(en),
         .Y(stage2_y),
         .Cout(stage2_c)
     );
@@ -50,7 +48,6 @@ module stopwatch(
         .A(stage3_q),
         .B(1'b0),
         .C(stage2_c),
-        .en(en),
         .Y(stage3_y),
         .Cout(stage3_c)
         );
@@ -59,7 +56,6 @@ module stopwatch(
         .A(stage4_q),
         .B(1'b0),
         .C(stage3_c),
-        .en(en),
         .Y(stage4_y),
         .Cout(stage4_c)
     );
@@ -68,7 +64,6 @@ module stopwatch(
         .A(stage5_q),
         .B(1'b0),
         .C(stage4_c),
-        .en(en),
         .Y(stage5_y),
         .Cout(stage5_c)
     );
@@ -77,7 +72,6 @@ module stopwatch(
         .A(stage6_q),
         .B(1'b0),
         .C(stage5_c),
-        .en(en),
         .Y(stage6_y)
     );
     
@@ -126,14 +120,14 @@ module stopwatch(
     d_flip_flop d_out (
         .data(out_logic),
         .store(clk),
-        .reset(reset),
+        .reset(rst),
         .Q(final_out)
     );
     
     assign out_count = (stage1_q & stage2_q & ~stage3_q & stage4_q & stage5_q & stage6_q);
     assign out_logic = (out_count ^ final_out);
     
-    assign reset_c = (out_count | reset);
+    assign reset_c = (out_count | rst);
     assign out = final_out;
     
     assign state[0] = stage1_q;
